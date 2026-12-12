@@ -1,0 +1,28 @@
+# Visual Studio
+.vs/
+*.user
+*.aps
+*.VC.db
+*.VC.opendb
+# Build output (Visual Studio defaults: <solution>\x64\<Config> and <project>\x64\<Config>)
+x64/
+*/x64/
+out/
+dist/
+backend/target/
+# Secrets and signing keys never belong in source control
+*.key
+devkeys/
+# Local data
+*.sqlite
+*.db
+*.db-wal
+*.db-shm
+# Backend notes stay private
+docs/BACKEND.md
+# Backend stays private, never pushed
+backend/
+# Built installer
+installer/Output/
+# Server deploy (needs the private backend)
+docker-compose.yml

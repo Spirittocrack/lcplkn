@@ -1,0 +1,195 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { LOCALES, LOCALE_META, localize, t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  path: string; // without the /fr, /es, /ar prefix
+}
+const { lang, path } = Astro.props;
+const d = t(lang);
+const L = (p: string) => localize(lang, p);
+
+const links = [
+  { href: '/', label: d.common.home },
+  { href: '/#how', label: d.nav.how },
+  { href: '/telegram-to-mt5-copier', label: d.nav.guide },
+  { href: '/#faq', label: d.nav.faq },
+  { href: '/contact', label: d.nav.contact },
+];
+const activeLink = 'aria-[current=page]:bg-surface-2 aria-[current=page]:text-fg aria-[current=location]:bg-surface-2 aria-[current=location]:text-fg';
+---
+
+<header
+  id="site-header"
+  class="sticky top-0 z-40 border-b border-line bg-bg"
+  data-home={path === '/' ? '' : undefined}
+>
+  <div class="container-page flex h-16 items-center justify-between gap-3 xl:max-w-7xl">
+    <a href={L('/')} aria-label={d.common.homeAria}><Logo /></a>
+
+    <nav class="hidden items-center gap-0.5 xl:flex" aria-label={d.common.mainNav}>
+      {
+        links.map((l) => (
+          <a
+            href={L(l.href)}
+            aria-current={l.href === path ? 'page' : undefined}
+            class:list={[
+              'rounded-lg px-2 py-2 text-sm whitespace-nowrap text-muted transition-colors hover:bg-surface-2 hover:text-fg',
+              activeLink,
+            ]}
+          >
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-1.5">
+      <details class="lang-menu group relative">
+        <summary
+          class="flex h-11 cursor-pointer list-none items-center gap-1.5 rounded-xl px-2.5 text-sm text-muted transition hover:bg-surface-2 hover:text-fg [&::-webkit-details-marker]:hidden"
+          aria-label={d.common.language}
+        >
+          <Icon name="globe" size={18} />
+          <span class="font-medium uppercase">{lang}</span>
+        </summary>
+        <ul class="absolute end-0 top-12 z-50 min-w-40 rounded-xl border border-line bg-surface p-1.5 shadow-xl shadow-black/20">
+          {
+            LOCALES.map((l) => (
+              <li>
+                <a
+                  href={localize(l, path)}
+                  hreflang={l}
+                  lang={l}
+                  aria-current={l === lang ? 'page' : undefined}
+                  class="flex items-center justify-between gap-4 rounded-lg px-3 py-2 text-sm text-fg hover:bg-surface-2 aria-[current=page]:text-accent"
+                >
+                  {LOCALE_META[l].name}
+                  <span class="text-xs text-muted uppercase">{l}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+      <button
+        id="theme-toggle"
+        type="button"
+        class="grid size-11 place-items-center rounded-xl text-muted transition hover:bg-surface-2 hover:text-fg"
+        aria-label={d.common.themeToggle}
+      >
+        <Icon name="sun" class="hidden dark:block" />
+        <Icon name="moon" class="dark:hidden" />
+      </button>
+      <a href={L('/license')} aria-current={path === '/license' ? 'page' : undefined}
+        class="btn-ghost hidden min-h-11 !px-4 !py-2 whitespace-nowrap md:inline-flex">{d.common.freeKey}</a>
+      <a href={L('/download')} aria-current={path === '/download' ? 'page' : undefined}
+        class="btn-primary hidden min-h-11 !px-4 !py-2 whitespace-nowrap shadow-none md:inline-flex">
+        <Icon name="download" size={16} />
+        {d.common.download}
+      </a>
+      <a href={L('/donate')} aria-current={path === '/donate' ? 'page' : undefined}
+        class="btn-primary relative hidden min-h-11 !px-4 !py-2 whitespace-nowrap shadow-none md:inline-flex">
+        <Icon name="heart" size={16} class="fill-current" />
+        {d.donate.nav}
+        <svg class="pointer-events-none absolute -end-3 -top-1.5 size-4 text-accent rtl:-scale-x-100" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M5 5 7 1M9 8l5-2M10 12l5 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </a>
+      <button
+        id="menu-toggle"
+        type="button"
+        class="grid size-11 place-items-center rounded-xl text-muted transition hover:bg-surface-2 hover:text-fg xl:hidden"
+        aria-label={d.common.openMenu}
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="hidden max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line xl:hidden">
+    <nav class="container-page flex flex-col py-3" aria-label={d.common.mobileNav}>
+      {
+        links.map((l) => (
+          <a href={L(l.href)} aria-current={l.href === path ? 'page' : undefined}
+            class:list={['rounded-lg px-3 py-3 text-fg hover:bg-surface-2', activeLink]}>
+            {l.label}
+          </a>
+        ))
+      }
+      <div class="mt-3 grid grid-cols-2 gap-2 md:hidden">
+        <a href={L('/license')} aria-current={path === '/license' ? 'page' : undefined} class="btn-ghost col-span-2">{d.common.freeKey}</a>
+        <a href={L('/download')} aria-current={path === '/download' ? 'page' : undefined} class="btn-primary min-h-11 !px-2.5 shadow-none">
+          <Icon name="download" size={16} /> {d.common.download}
+        </a>
+        <a href={L('/donate')} aria-current={path === '/donate' ? 'page' : undefined} class="btn-primary min-h-11 !px-2.5 shadow-none">
+          <Icon name="heart" size={16} class="fill-current" /> {d.donate.nav}
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.getElementById('site-header')!;
+  document.getElementById('theme-toggle')!.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    (window as unknown as { syncShots?: () => void }).syncShots?.();
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+  });
+
+  const langMenu = header.querySelector<HTMLDetailsElement>('.lang-menu')!;
+  const menuBtn = document.getElementById('menu-toggle')!;
+  const menu = document.getElementById('mobile-menu')!;
+  const setMenu = (open: boolean) => {
+    menu.classList.toggle('hidden', !open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+  };
+
+  menuBtn.addEventListener('click', () => setMenu(menu.classList.contains('hidden')));
+  menu.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('a')) setMenu(false);
+  });
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Node)) return;
+    if (langMenu.open && !langMenu.contains(event.target)) langMenu.open = false;
+    if (!header.contains(event.target)) setMenu(false);
+  });
+  header.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    if (langMenu.open) {
+      langMenu.open = false;
+      langMenu.querySelector('summary')?.focus();
+    } else if (menuBtn.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      menuBtn.focus();
+    }
+  });
+
+  if (header.hasAttribute('data-home')) {
+    const homeLinks = header.querySelectorAll('nav a[aria-current="page"]');
+    const sectionLinks = [...header.querySelectorAll<HTMLAnchorElement>('nav a[href*="#"]')];
+    const syncCurrentLink = () => {
+      const hash = window.location.hash;
+      const atSection = sectionLinks.some((link) => link.hash === hash);
+      for (const link of homeLinks) {
+        if (atSection) link.removeAttribute('aria-current');
+        else link.setAttribute('aria-current', 'page');
+      }
+      for (const link of sectionLinks) {
+        if (link.hash === hash) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    };
+
+    syncCurrentLink();
+    window.addEventListener('hashchange', syncCurrentLink);
+  }
+</script>
